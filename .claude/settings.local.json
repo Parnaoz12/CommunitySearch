@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python *)",
+      "Bash(curl -s -X POST http://localhost:8000/api/search -H \"Content-Type: application/json\" -d \"{\\\\\"query\\\\\": \\\\\"python async best practices\\\\\", \\\\\"sources\\\\\": [\\\\\"reddit\\\\\", \\\\\"stackoverflow\\\\\"], \\\\\"limit\\\\\": 5, \\\\\"synthesize\\\\\": false}\")"
+    ]
+  }
+}

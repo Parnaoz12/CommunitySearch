@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CommunitySearch - Real Answers from Real People</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #0f0f0f;
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding-top: 2rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .tagline {
+            color: #888;
+            font-size: 1.1rem;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            font-size: 1.1rem;
+            border: 2px solid #333;
+            border-radius: 12px;
+            background: #1a1a1a;
+            color: #fff;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus {
+            border-color: #667eea;
+        }
+
+        button {
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            cursor: pointer;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            opacity: 0.9;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .options {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: #1a1a1a;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .option input {
+            cursor: pointer;
+        }
+
+        .results {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .synthesized-answer {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .synthesized-answer h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .synthesized-answer .content {
+            line-height: 1.7;
+        }
+
+        .result-card {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 1.25rem;
+            transition: border-color 0.2s;
+        }
+
+        .result-card:hover {
+            border-color: #444;
+        }
+
+        .result-card .source {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 0.75rem;
+        }
+
+        .source-reddit { background: #ff4500; color: white; }
+        .source-stackoverflow { background: #f48024; color: white; }
+        .source-github { background: #333; color: white; }
+        .source-hackernews { background: #ff6600; color: white; }
+
+        .result-card .type-badge {
+            display: inline-block;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            background: #2a2a2a;
+            color: #888;
+            margin-left: 0.5rem;
+        }
+
+        .result-card .quality-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            margin-left: 0.5rem;
+        }
+
+        .quality-high { background: #1a3a1a; color: #4ade80; }
+        .quality-medium { background: #3a2a1a; color: #fbbf24; }
+
+        .result-card .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+        }
+
+        .result-card .tag {
+            padding: 0.2rem 0.5rem;
+            background: #2a2a2a;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            color: #888;
+        }
+
+        .result-card h4 {
+            margin-bottom: 0.5rem;
+            color: #fff;
+        }
+
+        .result-card a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .result-card a:hover {
+            text-decoration: underline;
+        }
+
+        .result-card .meta {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.75rem;
+            font-size: 0.85rem;
+            color: #888;
+        }
+
+        .result-card .content {
+            color: #aaa;
+            margin-top: 0.75rem;
+            line-height: 1.6;
+            max-height: 150px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            color: #888;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 3px solid #333;
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #2a1a1a;
+            border: 1px solid #ff4444;
+            color: #ff8888;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>CommunitySearch</h1>
+            <p class="tagline">Real answers from real people - not SEO spam</p>
+        </header>
+
+        <div class="search-box">
+            <input type="text" id="query" placeholder="Ask anything... (e.g., 'python async best practices')" />
+            <button onclick="search()" id="searchBtn">Search</button>
+        </div>
+
+        <div class="options">
+            <label class="option">
+                <input type="checkbox" id="source-reddit" checked> Reddit
+            </label>
+            <label class="option">
+                <input type="checkbox" id="source-stackoverflow" checked> Stack Overflow
+            </label>
+            <label class="option">
+                <input type="checkbox" id="source-github" checked> GitHub
+            </label>
+            <label class="option">
+                <input type="checkbox" id="source-hackernews" checked> Hacker News
+            </label>
+            <label class="option">
+                <input type="checkbox" id="synthesize" checked> AI Summary
+            </label>
+        </div>
+
+        <div id="results"></div>
+    </div>
+
+    <script>
+        document.getElementById('query').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') search();
+        });
+
+        async function search() {
+            const query = document.getElementById('query').value.trim();
+            if (!query) return;
+
+            const btn = document.getElementById('searchBtn');
+            const resultsDiv = document.getElementById('results');
+
+            btn.disabled = true;
+            resultsDiv.innerHTML = '<div class="loading"><div class="spinner"></div><p>Searching communities...</p></div>';
+
+            // Get selected sources
+            const sources = [];
+            if (document.getElementById('source-reddit').checked) sources.push('reddit');
+            if (document.getElementById('source-stackoverflow').checked) sources.push('stackoverflow');
+            if (document.getElementById('source-github').checked) sources.push('github');
+            if (document.getElementById('source-hackernews').checked) sources.push('hackernews');
+
+            const synthesize = document.getElementById('synthesize').checked;
+
+            try {
+                const response = await fetch('/api/search', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        query,
+                        sources: sources.length ? sources : ['reddit'],
+                        limit: 10,
+                        synthesize
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Search failed: ${response.status}`);
+                }
+
+                const data = await response.json();
+                renderResults(data);
+            } catch (error) {
+                resultsDiv.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function renderResults(data) {
+            const resultsDiv = document.getElementById('results');
+            let html = '';
+
+            // Synthesized answer
+            if (data.synthesized_answer) {
+                html += `
+                    <div class="synthesized-answer">
+                        <h3>✨ AI Summary</h3>
+                        <div class="content">${formatContent(data.synthesized_answer)}</div>
+                    </div>
+                `;
+            }
+
+            // Results
+            if (data.results.length > 0) {
+                html += `<h3 style="margin-bottom: 1rem;">Found ${data.results.length} results from ${formatSourcesList(data.sources_used)}</h3>`;
+
+                for (const result of data.results) {
+                    const qualityClass = getQualityClass(result);
+                    const typeBadge = result.type ? `<span class="type-badge">${result.type}</span>` : '';
+                    const qualityBadge = result.score > 50 || result.is_answered ? `<span class="quality-indicator ${qualityClass}">✓ High quality</span>` : '';
+                    const tags = result.tags ? renderTags(result.tags) : '';
+                    const repo = result.repo ? `<span class="tag">📦 ${escapeHtml(result.repo)}</span>` : '';
+
+                    html += `
+                        <div class="result-card">
+                            <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                                <span class="source source-${result.source}">${result.source}</span>
+                                ${typeBadge}
+                                ${qualityBadge}
+                            </div>
+                            <h4><a href="${result.url}" target="_blank">${escapeHtml(result.title)}</a></h4>
+                            <div class="meta">
+                                <span>⬆ ${result.score || 'N/A'}</span>
+                                <span>By: ${escapeHtml(result.author || 'Unknown')}</span>
+                                ${result.num_comments ? `<span>💬 ${result.num_comments} comments</span>` : ''}
+                                ${result.comments ? `<span>💬 ${result.comments} comments</span>` : ''}
+                                ${result.view_count ? `<span>👁 ${formatViews(result.view_count)} views</span>` : ''}
+                            </div>
+                            ${result.content ? `<div class="content">${escapeHtml(result.content)}</div>` : ''}
+                            <div class="tags">
+                                ${repo}
+                                ${tags}
+                            </div>
+                        </div>
+                    `;
+                }
+            } else {
+                html += '<p style="text-align: center; color: #888; padding: 2rem;">No results found. Try a different query or select more sources.</p>';
+            }
+
+            resultsDiv.innerHTML = html;
+        }
+
+        function formatSourcesList(sources) {
+            if (!sources || sources.length === 0) return 'all sources';
+            return sources.join(', ');
+        }
+
+        function getQualityClass(result) {
+            if (result.score > 100 || (result.is_answered && result.score > 10)) return 'quality-high';
+            if (result.score > 20 || result.is_answered) return 'quality-medium';
+            return '';
+        }
+
+        function renderTags(tags) {
+            if (!tags || !Array.isArray(tags) || tags.length === 0) return '';
+            return tags.slice(0, 5).map(tag => `<span class="tag">${escapeHtml(tag)}</span>`).join('');
+        }
+
+        function formatViews(views) {
+            if (views >= 1000000) return (views / 1000000).toFixed(1) + 'M';
+            if (views >= 1000) return (views / 1000).toFixed(1) + 'K';
+            return views;
+        }
+
+        function formatContent(content) {
+            // Convert markdown-style formatting to HTML
+            return content
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\n\n/g, '<br><br>')
+                .replace(/\n/g, '<br>');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
